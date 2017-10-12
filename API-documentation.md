@@ -166,9 +166,6 @@ key        |  type         | description
 `author`   | Object        | see [Author object][author-object]
 `subjects` | Array<Object> | an array of [Subject objects][subject-object]
 
-[author-object]: #
-[subject-object]: #
-
 authors
 -------
 
@@ -195,9 +192,6 @@ key    |  type  | description
 -------|--------|------------
 `id`   | Number | the unique identifer for the author
 `name` | String | name of the author (last name first)
-
-
-[patron-object]: #
 
 subjects
 --------
