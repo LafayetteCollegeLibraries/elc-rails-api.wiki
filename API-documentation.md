@@ -316,7 +316,7 @@ key              |  type              | description
 `checkout_date`  | String|Date        | checkout date for the loan as an ISO string
 `return_date`    | String|Date        | return date for the loan as an ISO string
 `representative` | Object             | the borrowing patron (see [Patron object][patron-object])
-`shareholder`    | Object             | the shareholder for the loan (see [Patron object])[patron-object]
+`shareholder`    | Object             | the shareholder for the loan (see [Patron object][patron-object])
 `ledger`         | Object             | the containing Ledger (see note below)
 
 **Note (the first):** the `item` is appended with the fields `volumes`, 
