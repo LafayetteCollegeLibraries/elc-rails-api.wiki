@@ -270,6 +270,12 @@ loans
 Loan objects represent a line within a ledger, which itself represents the 
 circulation of an item to a Patron.
 
+### routes
+
+- `/loans`
+- `/loans/:id`
+- `/loans/random`
+
 ### loan object
 
 ```json
