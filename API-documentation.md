@@ -18,6 +18,7 @@ this is just a work-in-progress sketching of the API + the routes needed
   - [routes][loan-routes]
   - [Loan object][loan-object]
 
+
 intro
 -----
 
@@ -40,12 +41,22 @@ repository and I'd be happy to make the change_
 
 [rails-issue]: https://github.com/LafayetteCollegeLibraries/elc-rails-api/issues
 
+### search
+
+Most routes (where specified) support _very_ basic search capabilities. These are
+using a `WHERE`/`LIKE` query against the `title`, `label`, or `name` fields. To
+use this, simply add `q=<search term>` like so:
+
+```
+/works?q=intrepid
+```
+
 ### response format
 
 As of now, there are only two types of responses you can get back from the
-server: those with single works and those with multiple. The single work
-responses will always be a JSON object containing the requested work.
-Multiple-work responses will always look like:
+server: those with single objects and those with multiple. The single object
+responses will always be a JSON object containing the requested _thing_.
+Multiple-object responses will always look like:
 
 ```json
 {
@@ -73,7 +84,7 @@ Multiple-work responses will always look like:
 ```
 
 `response.data` will be an array containing the works and `response.meta` will
-be an object with some data to help with pagination.
+be an object with some data to help with pagination:
 
 key           | description
 --------------|-------------
@@ -129,6 +140,7 @@ returns counts for each type of object in the database. this is mostly to have s
 }
 ```
 
+
 works
 -----
 
@@ -138,6 +150,9 @@ Work objects represent individual materials within the Easton Library Company.
 
 - `/works`
 - `/works/:id`
+- `/works/:id/loans`
+  - this will conduct a search of Loans whose borrowing item shares a work of `:id`
+    (see [Loan objects][loan-object]).
 - `/works/search?q=<query>`
 
 ### work object
@@ -145,11 +160,15 @@ Work objects represent individual materials within the Easton Library Company.
 ```json
 {
   "id": 1234,
-  "title": "Whims and oddities [Vol. 1] (Duodecimo 1157)",
-  "author": {
-    "id": 114,
-    "name": "Hood, Thomas"
-  },
+  "title": "Whims and oddities",
+  "format": "Duodecimo",
+  "number": 1157,
+  "author": [
+    {
+      "id": 114,
+      "name": "Hood, Thomas"
+    }
+  ],
   "subjects": [
     {
       "id": 28,
@@ -163,8 +182,11 @@ key        |  type         | description
 -----------|---------------|------------
 `id`       | Number        | the unique identifer for the work
 `title`    | String        | title of the work
-`author`   | Object        | see [Author object][author-object]
+`format`   | String        | physical format of the book (used to determine the location)
+`number`   | String        | catalog number within the location (ex: "Duodecimo 1157")
+`author`   | Array<Object> | an array of [Author objects][author-object]
 `subjects` | Array<Object> | an array of [Subject objects][subject-object]
+
 
 authors
 -------
@@ -177,6 +199,9 @@ the future may contain a `"type": "Author"` field.
 
 - `/authors`
 - `/authors/:id`
+- `/authors/:id/works`
+  - this will conduct a search of Works whose Author is `:id`
+    (see [Work objects][work-object])
 - `/authors/search?q=<query>`
 
 ### author object
@@ -184,14 +209,19 @@ the future may contain a `"type": "Author"` field.
 ```json
 {
   "id": 15,
-  "name": "Montagu, Elizabeth"
+  "name": "Montagu, Elizabeth",
+  "types": [
+    "Author"
+  ]
 }
 ```
 
-key    |  type  | description
--------|--------|------------
-`id`   | Number | the unique identifer for the author
-`name` | String | name of the author (last name first)
+key    |  type         | description
+-------|---------------|------------
+`id`   | Number        | the unique identifer for the author
+`name` | String        | name of the author (last name first)
+`type` | Array<String> | this is hard-coded to return `["Author"]` for now
+
 
 subjects
 --------
@@ -203,6 +233,9 @@ subjects.
 
 - `/subjects`
 - `/subjects/:id`
+- `/subjects/:id/works`
+  - this will conduct a search of Works containing a Subject of `:id`
+    (see [Work objects][work-object])
 - `/subjects/search?q=<query (label)>`
 
 ### subject object
@@ -219,12 +252,13 @@ key     |  type  | description
 `id`    | Number | the unique identifer for the subject
 `label` | String | label of the subject
 
+
 patrons
 -------
 
 Patron objects represent the people that circulated materials from the
-library. Since this was a private library, there's some terminology that
-is a little non-standard:
+library. The following terminology was created to differentiate the two types
+of patrons:
 
 - A **Shareholder** is a member of the Easton Library Company. Every ledger has
   a page for this person.
@@ -243,6 +277,9 @@ _**Note:** when a Shareholder borrows an work, they are listed as both the Repre
 
 - `/patrons`
 - `/patrons/:id`
+- `/patrons/:id/loans`
+  - this will conduct a search of Loans whose Shareholder or Representative equals `:id`
+    (see [Loan objects][loan-object])
 - `/patrons/search?q=<query (name)>`
 
 ### patron object
@@ -263,6 +300,7 @@ key     | type          | description
 `id`    | Number        | the unique identifer for the patron
 `name`  | String        | name of the patron (last name first)
 `types` | Array<String> | array of labels for the person types
+
 
 loans
 -----
@@ -292,10 +330,10 @@ circulation of an work to a Patron.
         "label": "Belles Letters: Oratorical Works"
       }
     ],
-    "volumes": [],
-    "issues": [],
-    "years": []
   },
+  "volumes": [],
+  "issues": [],
+  "years": [],
   "checkout_date": "1828-08-30T00:00:00.000Z",
   "return_date": "1828-09-13T00:00:00.000Z",
   "representative": {
@@ -318,18 +356,17 @@ key              |  type              | description
 -----------------|--------------------|------------
 `id`             | Number             | the unique identifer for the loan
 `label`          | String             | description of the loan (who borrowed what when)
-`work`           | Object             | see [Work object][work-object] and note below
+`work`           | Object             | see [Work object][work-object]
+`volumes`        | Array<String>      | The volumes of `work` that were borrowed
+`issues`         | Array<String>      | The issues of `work` that were borrowed
+`years`          | Array<String>      | The years of `work` that were borrowed
 `checkout_date`  | String|Date        | checkout date for the loan as an ISO string
 `return_date`    | String|Date        | return date for the loan as an ISO string
 `representative` | Object             | the borrowing patron (see [Patron object][patron-object])
 `shareholder`    | Object             | the shareholder for the loan (see [Patron object][patron-object])
 `ledger`         | Object             | the containing Ledger (see note below)
 
-**Note (the first):** the `work` is appended with the fields `volumes`, 
-`issues`, and `years`, which aren't attached at the work level. These are
-arrays of string values.
-
-**Note (the second):** the `ledger` object represents the ledger that contains
+**Note:** the `ledger` object represents the ledger that contains
 the loan record. While a route for `/ledgers(/:id(/loans))` exists, it's a little
 unhelpful at the moment: the single object contains only an `id` Number, and
 per-ledger browsing (via `/ledgers/:id/loans`) is not required for the initial
