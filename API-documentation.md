@@ -312,7 +312,6 @@ circulation of an work to a Patron.
 
 - `/loans`
 - `/loans/:id`
-- `/loans/random`
 
 ### loan object
 
