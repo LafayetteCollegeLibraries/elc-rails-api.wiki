@@ -163,7 +163,7 @@ Work objects represent individual materials within the Easton Library Company.
   "title": "Whims and oddities",
   "format": "Duodecimo",
   "number": 1157,
-  "author": [
+  "authors": [
     {
       "id": 114,
       "name": "Hood, Thomas"
@@ -184,7 +184,7 @@ key        |  type         | description
 `title`    | String        | title of the work
 `format`   | String        | physical format of the book (used to determine the location)
 `number`   | String        | catalog number within the location (ex: "Duodecimo 1157")
-`author`   | Array<Object> | an array of [Author objects][author-object]
+`authors`  | Array<Object> | an array of [Author objects][author-object]
 `subjects` | Array<Object> | an array of [Subject objects][subject-object]
 
 
